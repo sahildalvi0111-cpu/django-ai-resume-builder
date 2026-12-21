@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  main, .container, .container-fluid {
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .profile-page {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    padding: 52px 20px 80px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #0f172a 100%);
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #f8fafc;
+  }
+
+  /* Ambient floating glow orbs */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.38;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatOrb 13s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 340px; height: 340px; background: #3b82f6; top: -60px; left: -60px; }
+  .orb-2 { width: 360px; height: 360px; background: #8b5cf6; bottom: -80px; right: -60px; animation-delay: -5s; }
+
+  @keyframes floatOrb {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(24px, -20px) scale(1.07); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .profile-container {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px);
+    border-radius: 22px;
+    padding: 34px 32px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    animation: fadeUp 0.55s ease both;
+  }
+
+  /* Top Profile Hero Card */
+  .profile-hero {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 38px 28px;
+  }
+
+  .avatar-ring {
+    width: 118px;
+    height: 118px;
+    margin: 0 auto 18px;
+    padding: 4px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #8b5cf6, #ec4899);
+    box-shadow: 0 0 28px rgba(59, 130, 246, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-img,
+  .avatar-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #0f172a;
+  }
+
+  .avatar-fallback {
+    background: linear-gradient(135deg, #1e293b, #312e81);
+    color: #ffffff;
+    font-size: 2.6rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+  }
+
+  .profile-name {
+    font-size: 1.9rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    background: linear-gradient(90deg, #ffffff, #bfdbfe, #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .profile-email {
+    color: #cbd5e1;
+    font-size: 0.96rem;
+    margin-bottom: 12px;
+  }
+
+  .profile-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.2);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #93c5fd;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+
+  /* Edit Form Card */
+  .form-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .profile-form label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 7px;
+  }
+
+  .profile-form input[type="text"],
+  .profile-form input[type="email"],
+  .profile-form textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 23, 42, 0.65);
+    color: #f8fafc;
+    font-size: 0.95rem;
+    margin-bottom: 18px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .profile-form input:focus,
+  .profile-form textarea:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+  }
+
+  .profile-form input[type="file"] {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    background: rgba(15, 23, 42, 0.55);
+    color: #cbd5e1;
+    margin-bottom: 22px;
+    cursor: pointer;
+  }
+
+  .btn-update {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    margin-bottom: 12px;
+  }
+  .btn-update:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(59, 130, 246, 0.5);
+  }
+
+  .btn-back {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .btn-back:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+</style>
+
+<div class="profile-page">
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="profile-container">
+    <!-- Hero Card -->
+    <div class="glass-card profile-hero">
+      <div class="avatar-ring">
+        {% if profile.photo %}
+          <img src="{{ profile.photo.url }}" alt="Profile Photo" class="avatar-img" id="avatarPreview">
+        {% else %}
+          <div class="avatar-fallback" id="avatarFallback">{{ request.user.username|slice:":1" }}</div>
+          <img src="" alt="Profile Photo" class="avatar-img d-none" id="avatarPreview">
+        {% endif %}
+      </div>
+
+      <h2 class="profile-name">{{ profile.name|default:request.user.username }}</h2>
+      <p class="profile-email">{{ request.user.email }}</p>
+      <span class="profile-badge">ResumeAI Pro Member</span>
+    </div>
+
+    <!-- Edit Form Card -->
+    <div class="glass-card" style="animation-delay: 0.1s;">
+      <h3 class="form-title">Edit Profile</h3>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.4); color: #a7f3d0; padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.9rem;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data" class="profile-form">
+        {% csrf_token %}
+
+        <label for="id_name">Name</label>
+        <input type="text" id="id_name" name="name" value="{{ profile.name|default:request.user.username }}" placeholder="Enter your full name">
+
+        <label for="id_bio">Bio</label>
+        <textarea id="id_bio" name="bio" rows="4" placeholder="Write a short bio about yourself...">{{ profile.bio|default:"" }}</textarea>
+
+        <label for="id_photo">Change Profile Photo</label>
+        <input type="file" id="id_photo" name="photo" accept="image/*" onchange="previewProfilePhoto(this)">
+
+        <button type="submit" class="btn-update">Update Profile</button>
+        <a href="{% url 'dashboard' %}" class="btn-back">← Back to Dashboard</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function previewProfilePhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const preview = document.getElementById('avatarPreview');
+      const fallback = document.getElementById('avatarFallback');
+      preview.src = e.target.result;
+      preview.classList.remove('d-none');
+      if (fallback) fallback.classList.add('d-none');
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

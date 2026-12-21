@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page {
+        size: a4 portrait;
+        margin: 0;
+    }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #1e293b;
+        font-size: 10.5px;
+        line-height: 1.35;
+    }
+    table.layout {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td.sidebar {
+        width: 31%;
+        background-color: #1e293b;
+        color: #ffffff;
+        vertical-align: top;
+        padding: 22px 18px;
+        height: 1122px;
+    }
+    td.main {
+        width: 69%;
+        background-color: #ffffff;
+        vertical-align: top;
+        padding: 24px 24px;
+    }
+    .photo-box {
+        text-align: center;
+        margin-bottom: 12px;
+    }
+    .photo-box img {
+        width: 95px;
+        height: 95px;
+        border: 2px solid #38bdf8;
+    }
+    .name {
+        font-size: 18px;
+        font-weight: bold;
+        color: #ffffff;
+        margin: 0 0 2px 0;
+    }
+    .role {
+        font-size: 11px;
+        color: #38bdf8;
+        margin: 0 0 12px 0;
+    }
+    .side-title {
+        font-size: 9.5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #94a3b8;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 3px;
+        margin: 14px 0 6px 0;
+    }
+    .side-text {
+        font-size: 10px;
+        color: #f1f5f9;
+        line-height: 1.45;
+        margin: 0;
+    }
+    .skill-line {
+        font-size: 10px;
+        color: #f8fafc;
+        line-height: 1.5;
+        margin: 0;
+    }
+    .sec-title {
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #2563eb;
+        border-bottom: 1.5px solid #2563eb;
+        padding-bottom: 3px;
+        margin: 14px 0 7px 0;
+    }
+    .sec-first {
+        margin-top: 0;
+    }
+    .item {
+        margin-bottom: 9px;
+    }
+    .item-title {
+        font-size: 11px;
+        font-weight: bold;
+        color: #0f172a;
+        margin: 0;
+    }
+    .item-meta {
+        font-size: 9.5px;
+        color: #64748b;
+        margin: 1px 0 0 0;
+    }
+    .item-desc {
+        margin: 3px 0 0 0;
+        font-size: 10.5px;
+        line-height: 1.4;
+    }
+</style>
+</head>
+<body>
+
+<table class="layout">
+    <tr>
+        <!-- LEFT SIDEBAR -->
+        <td class="sidebar">
+            {% if photo_path %}
+            <div class="photo-box">
+                <img src="{{ photo_path }}" alt="Profile Photo">
+            </div>
+            {% endif %}
+
+            <p class="name">{{ resume.name }}</p>
+            <p class="role">{{ resume.job_title|default:"Software Developer" }}</p>
+
+            <p class="side-title">Contact</p>
+            <p class="side-text">
+                {{ resume.email }}<br>
+                {{ resume.phone }}
+                {% if resume.address %}<br>{{ resume.address }}{% endif %}
+                {% if resume.linkedin_url %}<br>{{ resume.linkedin_url }}{% endif %}
+                {% if resume.github_url %}<br>{{ resume.github_url }}{% endif %}
+            </p>
+
+            {% if skills %}
+            <p class="side-title">Skills</p>
+            <p class="skill-line">
+                {% for skill in skills %}• {{ skill.name }}<br>{% endfor %}
+            </p>
+            {% endif %}
+
+            {% if resume.languages %}
+            <p class="side-title">Languages</p>
+            <p class="side-text">{{ resume.languages }}</p>
+            {% endif %}
+        </td>
+
+        <!-- RIGHT MAIN CONTENT -->
+        <td class="main">
+            {% if resume.summary %}
+            <p class="sec-title sec-first">Summary</p>
+            <p class="item-desc">{{ resume.summary }}</p>
+            {% endif %}
+
+            {% if experiences %}
+            <p class="sec-title">Experience</p>
+            {% for exp in experiences %}
+            <div class="item">
+                <p class="item-title">{{ exp.role }} — {{ exp.company }}</p>
+                <p class="item-meta">{{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</p>
+                {% if exp.description %}<p class="item-desc">{{ exp.description }}</p>{% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if projects %}
+            <p class="sec-title">Projects</p>
+            {% for project in projects %}
+            <div class="item">
+                <p class="item-title">
+                    {{ project.title }}{% if project.tech_stack %} ({{ project.tech_stack }}){% endif %}
+                </p>
+                {% if project.live_link %}<p class="item-meta">{{ project.live_link }}</p>{% endif %}
+                {% if project.description %}<p class="item-desc">{{ project.description }}</p>{% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if educations %}
+            <p class="sec-title">Education</p>
+            {% for edu in educations %}
+            <div class="item">
+                <p class="item-title">{{ edu.degree }}{% if edu.field %} — {{ edu.field }}{% endif %}</p>
+                <p class="item-meta">{{ edu.institution }}{% if edu.graduation_year %} ({{ edu.graduation_year }}){% endif %}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

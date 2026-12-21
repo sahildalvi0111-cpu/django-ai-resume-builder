@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { size: a4 portrait; margin: 0; }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #1e293b;
+        font-size: 9.5px;
+        line-height: 1.3;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+    }
+    td {
+        padding: 0;
+        vertical-align: top;
+    }
+    td.side {
+        width: 32%;
+        background-color: #1e2d34;
+        color: #ffffff;
+        padding: 24px 18px;
+        height: 1122px;
+    }
+    td.main {
+        width: 68%;
+        background-color: #ffffff;
+        padding: 0;
+    }
+    td.hero-cell {
+        background-color: #eef2f5;
+        padding: 24px 28px 18px 28px;
+        text-align: center;
+    }
+    td.main-pad {
+        padding: 18px 28px 20px 28px;
+    }
+    td.cyan-bar {
+        background-color: #15aabf;
+        color: #ffffff;
+        text-align: center;
+        font-weight: bold;
+        font-size: 9.5px;
+        letter-spacing: 1px;
+        padding: 5px 8px;
+    }
+    .side-text {
+        font-size: 9px;
+        line-height: 1.45;
+        color: #f1f5f9;
+    }
+    .hero-name {
+        font-size: 21px;
+        font-weight: bold;
+        color: #1098ad;
+        letter-spacing: 1.2px;
+    }
+    .hero-role {
+        font-size: 9.5px;
+        font-weight: bold;
+        color: #334155;
+        letter-spacing: 1.5px;
+    }
+    .hero-summary {
+        text-align: left;
+        font-size: 9px;
+        line-height: 1.4;
+        color: #334155;
+    }
+    td.timeline-dot {
+        width: 14px;
+        color: #15aabf;
+        font-size: 12px;
+        font-weight: bold;
+        line-height: 1;
+        padding-top: 1px;
+    }
+    td.timeline-content {
+        border-left: 1.5px solid #15aabf;
+        padding-left: 10px;
+        padding-bottom: 10px;
+    }
+    .item-t {
+        font-weight: bold;
+        font-size: 9.5px;
+        color: #0f172a;
+        letter-spacing: 0.2px;
+    }
+    .item-s {
+        font-size: 8.8px;
+        color: #475569;
+    }
+    .project-tech {
+        font-size: 8.8px;
+        color: #1098ad;
+        font-weight: bold;
+    }
+    .spacer-sm { font-size: 1px; line-height: 6px; }
+    .spacer-md { font-size: 1px; line-height: 14px; }
+</style>
+</head>
+<body>
+<table>
+    <tr>
+        <!-- LEFT SIDEBAR -->
+        <!-- LEFT SIDEBAR -->
+        <td class="side">
+            {% if photo_path %}
+            <div style="text-align: center; margin-bottom: 14px;">
+                <img src="{{ photo_path }}" width="88" height="88" style="border: 2.5px solid #15aabf;">
+            </div>
+            {% endif %}
+
+            <div style="background-color: #15aabf; color: #ffffff; text-align: center; font-weight: bold; font-size: 9.5px; letter-spacing: 1px; padding: 5px 8px; margin-bottom: 8px;">CONTACT</div>
+            <div style="font-size: 9px; line-height: 1.45; color: #f1f5f9; margin-bottom: 16px;">
+                <strong>Phone</strong><br>{{ resume.phone }}<br><br>
+                <strong>Email</strong><br>{{ resume.email }}
+                {% if resume.address %}<br><br><strong>Address</strong><br>{{ resume.address }}{% endif %}
+            </div>
+
+            {% if skills %}
+            <div style="background-color: #15aabf; color: #ffffff; text-align: center; font-weight: bold; font-size: 9.5px; letter-spacing: 1px; padding: 5px 8px; margin-bottom: 8px;">SKILLS</div>
+            <div style="font-size: 9px; line-height: 1.5; color: #f1f5f9; margin-bottom: 16px;">
+                {% for skill in skills %}&#8226; {{ skill.name }}<br>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if resume.languages %}
+            <div style="background-color: #15aabf; color: #ffffff; text-align: center; font-weight: bold; font-size: 9.5px; letter-spacing: 1px; padding: 5px 8px; margin-bottom: 8px;">LANGUAGES</div>
+            <div style="font-size: 9px; line-height: 1.45; color: #f1f5f9;">{{ resume.languages }}</div>
+            {% endif %}
+        </td>
+
+        <!-- RIGHT MAIN CONTENT -->
+        <td class="main">
+            <!-- HERO GRAY HEADER -->
+            <table>
+                <tr>
+                    <td class="hero-cell">
+                        <span class="hero-name">{{ resume.name|upper }}</span><br>
+                        <span class="hero-role">{{ resume.job_title|default:"Software Developer"|upper }}</span>
+                        {% if resume.summary %}
+                        <br><br>
+                        <table style="width: 100%;">
+                            <tr>
+                                <td class="hero-summary">{{ resume.summary }}</td>
+                            </tr>
+                        </table>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+
+            <!-- SECTIONS -->
+            <table>
+                <tr>
+                    <td class="main-pad">
+                        {% if experiences %}
+                        <table><tr><td class="cyan-bar">WORK EXPERIENCE</td></tr></table>
+                        <div class="spacer-sm">&nbsp;</div>
+                        <table>
+                            {% for exp in experiences %}
+                            <tr>
+                                <td class="timeline-dot">&#9675;</td>
+                                <td class="timeline-content">
+                                    <span class="item-t">{{ exp.role|upper }}</span><br>
+                                    <span class="item-s">{{ exp.company }} | {{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</span>
+                                    {% if exp.description %}<br><span class="item-s" style="color:#334155;">{{ exp.description }}</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                        <div class="spacer-sm">&nbsp;</div>
+                        {% endif %}
+
+                        {% if educations %}
+                        <table><tr><td class="cyan-bar">EDUCATION</td></tr></table>
+                        <div class="spacer-sm">&nbsp;</div>
+                        <table>
+                            {% for edu in educations %}
+                            <tr>
+                                <td class="timeline-dot">&#9675;</td>
+                                <td class="timeline-content">
+                                    <span class="item-t">{{ edu.degree|upper }}{% if edu.field %} IN {{ edu.field|upper }}{% endif %}</span><br>
+                                    <span class="item-s">{{ edu.institution }}{% if edu.graduation_year %} | {{ edu.graduation_year }}{% endif %}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                        <div class="spacer-sm">&nbsp;</div>
+                        {% endif %}
+
+                        {% if projects %}
+                        <table><tr><td class="cyan-bar">KEY PROJECTS</td></tr></table>
+                        <div class="spacer-sm">&nbsp;</div>
+                        <table>
+                            {% for proj in projects %}
+                            <tr>
+                                <td class="timeline-dot">&#9675;</td>
+                                <td class="timeline-content">
+                                    <span class="item-t">{{ proj.title|upper }}</span>
+                                    {% if proj.tech_stack %}<br><span class="project-tech">{{ proj.tech_stack }}</span>{% endif %}
+                                    {% if proj.description %}<br><span class="item-s" style="color:#334155;">{{ proj.description }}</span>{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

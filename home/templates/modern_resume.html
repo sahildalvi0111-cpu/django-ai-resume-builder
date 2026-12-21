@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.name }} — Resume</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #e2e8f0;
+            padding: 20px 0;
+        }
+        .toolbar {
+            width: 794px;
+            margin: 0 auto 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .resume {
+            --accent: #2563eb;
+            width: 794px;
+            min-height: 1123px;
+            margin: auto;
+            background: white;
+            display: flex;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+        .left {
+            width: 32%;
+            background: #1e293b;
+            color: white;
+            padding: 30px 24px;
+        }
+        .right {
+            width: 68%;
+            padding: 36px;
+        }
+        .photo {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .photo img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+        }
+        .left-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 5px;
+            margin-top: 24px;
+            margin-bottom: 10px;
+        }
+        .skill-pill {
+            display: inline-block;
+            background: #334155;
+            color: #f8fafc;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin: 3px 2px;
+        }
+        .right h3 {
+            font-size: 17px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+            margin-top: 22px;
+            margin-bottom: 12px;
+        }
+        .item {
+            margin-bottom: 14px;
+        }
+        @media print {
+            .toolbar { display: none !important; }
+            body { background: white !important; padding: 0; }
+            .resume { box-shadow: none; width: 100%; }
+            .left {
+                background: #1e293b !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <a href="{% url 'dashboard' %}" class="btn btn-dark btn-sm">← Dashboard</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'edit_resume' resume.id %}" class="btn btn-warning btn-sm">Edit Resume</a>
+        <a href="{% url 'download_resume' resume.id %}" class="btn btn-success btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print A4</button>
+    </div>
+</div>
+
+<div class="resume" style="--accent: {{ resume.accent_color|default:'#2563eb' }};">
+    <div class="left">
+        {% if resume.photo %}
+        <div class="photo">
+            <img src="{{ resume.photo.url }}" alt="{{ resume.name }}">
+        </div>
+        {% endif %}
+
+        <h3 class="fw-bold mb-1">{{ resume.name }}</h3>
+        <div class="small text-info mb-3">{{ resume.job_title|default:"Software Developer" }}</div>
+
+        <div class="left-title">Contact</div>
+        <div class="small lh-lg">
+            <div>{{ resume.email }}</div>
+            <div>{{ resume.phone }}</div>
+            {% if resume.address %}<div>{{ resume.address }}</div>{% endif %}
+            {% if resume.linkedin_url %}<div class="text-break">{{ resume.linkedin_url }}</div>{% endif %}
+            {% if resume.github_url %}<div class="text-break">{{ resume.github_url }}</div>{% endif %}
+        </div>
+
+        <div class="left-title">Skills</div>
+        <div>
+            {% for skill in resume.skills.all %}
+            <span class="skill-pill">{{ skill.name }}</span>
+            {% endfor %}
+        </div>
+
+        {% if resume.languages %}
+        <div class="left-title">Languages</div>
+        <div class="small">{{ resume.languages }}</div>
+        {% endif %}
+    </div>
+
+    <div class="right">
+        <h3 style="margin-top:0;">Summary</h3>
+        <p class="small lh-base">{{ resume.summary }}</p>
+
+        {% if resume.experiences.all %}
+        <h3>Experience</h3>
+        {% for exp in resume.experiences.all %}
+        <div class="item">
+            <div class="d-flex justify-content-between">
+                <strong>{{ exp.role }} — {{ exp.company }}</strong>
+                <small class="text-muted">{{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</small>
+            </div>
+            <p class="small mb-0 mt-1">{{ exp.description }}</p>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if resume.projects.all %}
+        <h3>Projects</h3>
+        {% for project in resume.projects.all %}
+        <div class="item">
+            <div class="d-flex justify-content-between">
+                <strong>{{ project.title }}</strong>
+                {% if project.tech_stack %}<small class="text-primary fw-semibold">{{ project.tech_stack }}</small>{% endif %}
+            </div>
+            {% if project.live_link %}<div class="small text-muted">{{ project.live_link }}</div>{% endif %}
+            <p class="small mb-0 mt-1">{{ project.description }}</p>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <h3>Education</h3>
+        {% for edu in resume.educations.all %}
+        <div class="item">
+            <strong>{{ edu.degree }}{% if edu.field %} — {{ edu.field }}{% endif %}</strong>
+            <div class="small text-muted">{{ edu.institution }}{% if edu.graduation_year %} ({{ edu.graduation_year }}){% endif %}</div>
+        </div>
+        {% empty %}
+        <p class="small text-muted">No education details added.</p>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { size: a4 portrait; margin: 1.4cm; }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        color: #111827;
+        font-size: 10px;
+        line-height: 1.42;
+        margin: 0;
+        padding: 0;
+    }
+    .header-box {
+        text-align: center;
+        margin-bottom: 14px;
+        padding-bottom: 8px;
+        border-bottom: 1.5px solid #111827;
+    }
+    .name {
+        font-size: 22px;
+        font-weight: bold;
+        color: #111827;
+        margin: 0;
+    }
+    .sub {
+        font-size: 11px;
+        font-weight: bold;
+        margin: 3px 0 0 0;
+        color: #374151;
+    }
+    .contact {
+        font-size: 9px;
+        color: #4b5563;
+        margin: 4px 0 0 0;
+    }
+    .sec {
+        font-size: 10.5px;
+        font-weight: bold;
+        color: #111827;
+        border-bottom: 1px solid #9ca3af;
+        padding-bottom: 2px;
+        margin-top: 13px;
+        margin-bottom: 6px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td.left-meta {
+        width: 72%;
+        text-align: left;
+        vertical-align: top;
+        color: #374151;
+        font-size: 9.5px;
+        padding: 0;
+    }
+    td.right-meta {
+        width: 28%;
+        text-align: right;
+        vertical-align: top;
+        color: #4b5563;
+        font-size: 9px;
+        padding: 0;
+    }
+    .item {
+        margin-bottom: 8px;
+    }
+    .item-title {
+        font-weight: bold;
+        font-size: 10px;
+        color: #111827;
+    }
+    .item-desc {
+        margin: 2px 0 0 0;
+        font-size: 9.5px;
+        color: #1f2937;
+    }
+</style>
+</head>
+<body>
+
+<div class="header-box">
+    <p class="name">{{ resume.name|upper }}</p>
+    <p class="sub">{{ resume.job_title|default:"Software Developer" }}</p>
+    <p class="contact">
+        {% if resume.address %}{{ resume.address }} | {% endif %}
+        {{ resume.email }} | {{ resume.phone }}
+        {% if resume.linkedin_url %} | {{ resume.linkedin_url }}{% endif %}
+        {% if resume.github_url %} | {{ resume.github_url }}{% endif %}
+    </p>
+</div>
+
+{% if resume.summary %}
+<div class="sec">PROFESSIONAL SUMMARY</div>
+<div class="item-desc">{{ resume.summary }}</div>
+{% endif %}
+
+{% if experiences %}
+<div class="sec">WORK EXPERIENCE</div>
+{% for exp in experiences %}
+<div class="item">
+    <table>
+        <tr>
+            <td class="left-meta"><span class="item-title">{{ exp.role }}</span> - <strong>{{ exp.company }}</strong></td>
+            <td class="right-meta">{{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</td>
+        </tr>
+    </table>
+    {% if exp.description %}<div class="item-desc">{{ exp.description }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if projects %}
+<div class="sec">PROJECTS</div>
+{% for proj in projects %}
+<div class="item">
+    <table>
+        <tr>
+            <td class="left-meta"><span class="item-title">{{ proj.title }}</span></td>
+            <td class="right-meta">{{ proj.tech_stack }}</td>
+        </tr>
+    </table>
+    {% if proj.description %}<div class="item-desc">{{ proj.description }}</div>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+{% if educations %}
+<div class="sec">EDUCATION</div>
+{% for edu in educations %}
+<div class="item">
+    <table>
+        <tr>
+            <td class="left-meta"><span class="item-title">{{ edu.degree }}{% if edu.field %} ({{ edu.field }}){% endif %}</span></td>
+            <td class="right-meta">{% if edu.graduation_year %}{{ edu.graduation_year }}{% endif %}</td>
+        </tr>
+    </table>
+    <div class="item-desc" style="color: #4b5563;">{{ edu.institution }}</div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if skills %}
+<div class="sec">SKILLS</div>
+<div class="item-desc">
+    &#8226;&nbsp;{% for skill in skills %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+</div>
+{% endif %}
+
+{% if resume.languages %}
+<div class="sec">LANGUAGES</div>
+<div class="item-desc">{{ resume.languages }}</div>
+{% endif %}
+
+</body>
+</html>

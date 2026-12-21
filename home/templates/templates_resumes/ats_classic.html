@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    @page { size: a4 portrait; margin: 1.2cm; }
+    body {
+        background: #eef2f6;
+        font-family: Helvetica, Arial, sans-serif;
+        color: #111827;
+        font-size: 13px;
+        line-height: 1.48;
+        margin: 0;
+        padding: 24px 16px;
+    }
+    .resume-sheet {
+        max-width: 800px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 36px 44px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.1);
+        border-radius: 6px;
+    }
+    .center {
+        text-align: center;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1.5px solid #111827;
+    }
+    .name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #111827;
+        margin: 0;
+    }
+    .sub {
+        font-size: 13px;
+        font-weight: bold;
+        color: #374151;
+        margin-top: 3px;
+    }
+    .contact {
+        font-size: 11px;
+        color: #4b5563;
+        margin-top: 4px;
+    }
+    .sec {
+        font-size: 12px;
+        font-weight: bold;
+        color: #111827;
+        border-bottom: 1px solid #9ca3af;
+        padding-bottom: 3px;
+        margin-top: 16px;
+        margin-bottom: 8px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td.left-meta {
+        width: 72%;
+        text-align: left;
+        vertical-align: top;
+        color: #374151;
+        font-size: 12px;
+        padding: 0;
+    }
+    td.right-meta {
+        width: 28%;
+        text-align: right;
+        vertical-align: top;
+        color: #4b5563;
+        font-size: 11.5px;
+        padding: 0;
+    }
+    .item {
+        margin-bottom: 10px;
+    }
+    .item-title {
+        font-weight: bold;
+        font-size: 12.5px;
+        color: #111827;
+    }
+    .item-desc {
+        margin: 2px 0 0 0;
+        font-size: 12px;
+        color: #1f2937;
+    }
+    /* Top Action Bar */
+    .preview-toolbar {
+        max-width: 800px;
+        margin: 0 auto 16px auto;
+        background: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .tb-btn {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        font-weight: bold;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+    }
+    .tb-back { background: #f1f5f9; color: #334155; }
+    .tb-edit { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tb-pdf  { background: #2563eb; color: #ffffff; }
+    .tb-print { background: #0f172a; color: #ffffff; }
+    .tb-btn:hover { opacity: 0.9; }
+
+    /* Hide toolbar while printing */
+    @media print {
+        body { background: #ffffff; padding: 0; }
+        .preview-toolbar { display: none !important; }
+        .resume-sheet { box-shadow: none; padding: 0; margin: 0; max-width: 100%; }
+    }
+
+</style>
+</head>
+<body>
+
+<div class="preview-toolbar">
+    <a href="{% url 'dashboard' %}" class="tb-btn tb-back">&#8592; Dashboard</a>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a href="{% url 'edit_resume' resume.id %}" class="tb-btn tb-edit">&#9998; Edit</a>
+        <a href="{% url 'download_resume' resume.id %}" class="tb-btn tb-pdf">&#11015; Download PDF</a>
+        <button type="button" onclick="window.print()" class="tb-btn tb-print">&#128424; Print</button>
+    </div>
+</div>
+
+<div class="resume-sheet">
+    <div class="center">
+        <div class="name">{{ resume.name|upper }}</div>
+        <div class="sub">{{ resume.job_title|default:"Software Developer" }}</div>
+        <div class="contact">
+            {% if resume.address %}{{ resume.address }} | {% endif %}
+            {{ resume.email }} | {{ resume.phone }}
+            {% if resume.linkedin_url %} | {{ resume.linkedin_url }}{% endif %}
+            {% if resume.github_url %} | {{ resume.github_url }}{% endif %}
+        </div>
+    </div>
+
+    {% if resume.summary %}
+    <div class="sec">PROFESSIONAL SUMMARY</div>
+    <div class="item-desc">{{ resume.summary }}</div>
+    {% endif %}
+
+    {% with exp_list=experiences|default:resume.experiences.all %}
+    {% if exp_list %}
+    <div class="sec">WORK EXPERIENCE</div>
+    {% for exp in exp_list %}
+    <div class="item">
+        <table>
+            <tr>
+                <td class="left-meta"><span class="item-title">{{ exp.role }}</span> - <strong>{{ exp.company }}</strong></td>
+                <td class="right-meta">{{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</td>
+            </tr>
+        </table>
+        {% if exp.description %}<div class="item-desc">{{ exp.description }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% with proj_list=projects|default:resume.projects.all %}
+    {% if proj_list %}
+    <div class="sec">PROJECTS</div>
+    {% for proj in proj_list %}
+    <div class="item">
+        <table>
+            <tr>
+                <td class="left-meta"><span class="item-title">{{ proj.title }}</span></td>
+                <td class="right-meta">{{ proj.tech_stack }}</td>
+            </tr>
+        </table>
+        {% if proj.description %}<div class="item-desc">{{ proj.description }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% with edu_list=educations|default:resume.educations.all %}
+    {% if edu_list %}
+    <div class="sec">EDUCATION</div>
+    {% for edu in edu_list %}
+    <div class="item">
+        <table>
+            <tr>
+                <td class="left-meta"><span class="item-title">{{ edu.degree }}{% if edu.field %} ({{ edu.field }}){% endif %}</span></td>
+                <td class="right-meta">{% if edu.graduation_year %}{{ edu.graduation_year }}{% endif %}</td>
+            </tr>
+        </table>
+        <div class="item-desc" style="color: #4b5563;">{{ edu.institution }}</div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% with skill_list=skills|default:resume.skills.all %}
+    {% if skill_list %}
+    <div class="sec">SKILLS</div>
+    <div class="item-desc">
+        &#8226;&nbsp;{% for skill in skill_list %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% if resume.languages %}
+    <div class="sec">LANGUAGES</div>
+    <div class="item-desc">{{ resume.languages }}</div>
+    {% endif %}
+</div>
+
+</body>
+</html>

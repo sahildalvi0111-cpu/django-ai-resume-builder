@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { size: a4 portrait; margin: 0; }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #1f2937;
+        font-size: 9.5px;
+        line-height: 1.32;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td.top-green {
+        background-color: #2d6a4f;
+        color: #ffffff;
+        padding: 18px 28px 16px 28px;
+        text-align: right;
+    }
+    .g-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #ffffff;
+        letter-spacing: 1px;
+    }
+    .g-role {
+        font-size: 10.5px;
+        color: #d8f3dc;
+    }
+    td.pad {
+        padding: 16px 28px;
+        vertical-align: top;
+    }
+    td.left-c {
+        width: 34%;
+        vertical-align: top;
+        padding-right: 16px;
+        border-right: 1px solid #d1d5db;
+    }
+    td.right-c {
+        width: 66%;
+        vertical-align: top;
+        padding-left: 20px;
+    }
+    .sec-g {
+        font-size: 10.5px;
+        font-weight: bold;
+        color: #2d6a4f;
+        margin-top: 10px;
+        margin-bottom: 2px;
+    }
+    .sec-first {
+        margin-top: 0;
+    }
+    .c-block {
+        margin-bottom: 5px;
+        font-size: 9.2px;
+        line-height: 1.35;
+        color: #374151;
+    }
+    .item {
+        margin-bottom: 6px;
+    }
+    .item-desc {
+        font-size: 9px;
+        color: #374151;
+        margin-top: 1px;
+        line-height: 1.35;
+    }
+    .skills-box {
+        font-size: 9.2px;
+        line-height: 1.45;
+        color: #1f2937;
+    }
+</style>
+</head>
+<body>
+
+<table>
+    <tr>
+        <td class="top-green">
+            <span class="g-name">{{ resume.name|upper }}</span><br>
+            <span class="g-role">{{ resume.job_title|default:"Software Developer" }}</span>
+        </td>
+    </tr>
+    <tr>
+        <td class="pad">
+            <table>
+                <tr>
+                    <td class="left-c">
+                        <div class="sec-g sec-first">CONTACT</div>
+                        <div class="c-block">
+                            <strong style="color: #111827;">Phone</strong><br>
+                            {{ resume.phone }}
+                        </div>
+                        {% if resume.address %}
+                        <div class="c-block">
+                            <strong style="color: #111827;">Address</strong><br>
+                            {{ resume.address }}
+                        </div>
+                        {% endif %}
+                        <div class="c-block">
+                            <strong style="color: #111827;">Email</strong><br>
+                            {{ resume.email }}
+                        </div>
+                        {% if resume.linkedin_url %}
+                        <div class="c-block">
+                            <strong style="color: #111827;">LinkedIn</strong><br>
+                            {{ resume.linkedin_url }}
+                        </div>
+                        {% endif %}
+                        {% if resume.github_url %}
+                        <div class="c-block">
+                            <strong style="color: #111827;">GitHub</strong><br>
+                            {{ resume.github_url }}
+                        </div>
+                        {% endif %}
+
+                        {% with edu_list=educations|default:resume.educations.all %}
+                        {% if edu_list %}
+                        <div class="sec-g">EDUCATION</div>
+                        {% for edu in edu_list %}
+                        <div class="item">
+                            <strong style="color: #111827;">{{ edu.degree }}</strong><br>
+                            {% if edu.field %}<span style="color: #374151; font-size: 9px;">{{ edu.field }}</span><br>{% endif %}
+                            <span style="color: #4b5563; font-size: 9px;">{{ edu.institution }}</span>{% if edu.graduation_year %}<br><span style="color: #4b5563; font-size: 9px;">{{ edu.graduation_year }}</span>{% endif %}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        {% endwith %}
+
+                        {% with skill_list=skills|default:resume.skills.all %}
+                        {% if skill_list %}
+                        <div class="sec-g">ADDITIONAL SKILLS</div>
+                        <div class="skills-box">
+                            {% for skill in skill_list %}
+                            &#8226;&nbsp;{{ skill.name }}{% if not forloop.last %}<br>{% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+
+                    <td class="right-c">
+                        {% if resume.summary %}
+                        <div class="sec-g sec-first">PROFESSIONAL SUMMARY</div>
+                        <div class="item-desc" style="font-size: 9.2px; margin-bottom: 6px;">{{ resume.summary }}</div>
+                        {% endif %}
+
+                        {% with exp_list=experiences|default:resume.experiences.all %}
+                        {% if exp_list %}
+                        <div class="sec-g">RELEVANT EXPERIENCE</div>
+                        {% for exp in exp_list %}
+                        <div class="item">
+                            <strong style="color: #111827;">{{ exp.role }}</strong> &nbsp;&mdash;&nbsp; <span style="color: #4b5563; font-weight: bold;">{{ exp.company }}</span><br>
+                            <span style="font-size: 8.8px; color: #6b7280;">{{ exp.start_year|default:"" }}{% if exp.start_year %} &ndash; {% endif %}{{ exp.end_year|default:"Present" }}</span>
+                            {% if exp.description %}<div class="item-desc">{{ exp.description }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        {% endwith %}
+
+                        {% with proj_list=projects|default:resume.projects.all %}
+                        {% if proj_list %}
+                        <div class="sec-g">KEY PROJECTS</div>
+                        {% for proj in proj_list %}
+                        <div class="item">
+                            <strong style="color: #111827;">{{ proj.title }}</strong>{% if proj.tech_stack %} &nbsp;&nbsp;|&nbsp;&nbsp; <span style="font-size: 8.8px; color: #2d6a4f; font-weight: bold;">{{ proj.tech_stack }}</span>{% endif %}
+                            {% if proj.description %}<div class="item-desc">{{ proj.description }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

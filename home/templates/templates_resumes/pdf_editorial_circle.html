@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { size: a4 portrait; margin: 1.1cm; }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        color: #111827;
+        font-size: 9.5px;
+        line-height: 1.42;
+        margin: 0;
+        padding: 0;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td.hero-cell {
+        border-top: 2px solid #111827;
+        border-bottom: 2px solid #111827;
+        padding: 14px 0;
+        vertical-align: middle;
+    }
+    .serif-name {
+        font-family: Times, Georgia, serif;
+        font-size: 27px;
+        font-weight: bold;
+        color: #111827;
+        letter-spacing: 0.5px;
+    }
+    .sub-role {
+        font-size: 10.5px;
+        letter-spacing: 1.8px;
+        color: #374151;
+        margin-top: 4px;
+    }
+    td.col-l {
+        width: 58%;
+        vertical-align: top;
+        padding-top: 16px;
+        padding-right: 18px;
+        border-right: 1.5px solid #111827;
+    }
+    td.col-r {
+        width: 42%;
+        vertical-align: top;
+        padding-top: 16px;
+        padding-left: 18px;
+    }
+    .sec-lbl {
+        font-size: 10.5px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        margin-top: 16px;
+        margin-bottom: 8px;
+        color: #111827;
+    }
+    .sec-first {
+        margin-top: 0;
+    }
+    .tl-row {
+        margin-bottom: 10px;
+        font-size: 9.2px;
+        color: #1f2937;
+    }
+    .tl-dot {
+        font-weight: bold;
+        color: #111827;
+        margin-right: 5px;
+    }
+    .tl-year {
+        font-weight: bold;
+        color: #111827;
+        margin-right: 6px;
+    }
+    .item-desc {
+        font-size: 9px;
+        color: #374151;
+        margin-top: 2px;
+        line-height: 1.45;
+    }
+    .contact-line {
+        font-size: 9.2px;
+        margin-bottom: 5px;
+        color: #1f2937;
+        line-height: 1.45;
+    }
+    .skill-line {
+        font-size: 9.2px;
+        margin-bottom: 5px;
+        color: #1f2937;
+    }
+</style>
+</head>
+<body>
+
+<table>
+    <tr>
+        <td class="hero-cell">
+            <table>
+                <tr>
+                    <td style="vertical-align: middle;">
+                        <div class="serif-name">{{ resume.name|upper }}</div>
+                        <div class="sub-role">{{ resume.job_title|default:"Software Developer"|upper }}</div>
+                    </td>
+                    {% if photo_path %}
+                    <td style="width: 96px; text-align: right; vertical-align: middle;">
+                        <img src="{{ photo_path }}" width="82" height="82">
+                    </td>
+                    {% endif %}
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<table>
+    <tr>
+        <td class="col-l">
+            {% with exp_list=experiences|default:resume.experiences.all %}
+            {% if exp_list %}
+            <div class="sec-lbl sec-first">WORK EXPERIENCE</div>
+            {% for exp in exp_list %}
+            <div class="tl-row">
+                <span class="tl-dot">&#9679;</span>
+                <span class="tl-year">{{ exp.start_year|default:"" }}{% if exp.start_year %} - {% endif %}{{ exp.end_year|default:"Present" }}</span>
+                <strong>{{ exp.company }}</strong><br>
+                <span style="margin-left: 14px;"><em>{{ exp.role }}</em></span>
+                {% if exp.description %}<div class="item-desc" style="margin-left: 14px;">{{ exp.description }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% with edu_list=educations|default:resume.educations.all %}
+            {% if edu_list %}
+            <div class="sec-lbl">EDUCATION</div>
+            {% for edu in edu_list %}
+            <div class="tl-row">
+                <span class="tl-dot">&#9679;</span>
+                {% if edu.graduation_year %}<span class="tl-year">{{ edu.graduation_year }}</span>{% endif %}
+                <strong>{{ edu.degree }}</strong>{% if edu.field %} ({{ edu.field }}),{% endif %}<br>
+                <span style="margin-left: 14px; color: #374151;">{{ edu.institution }}</span>
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="sec-lbl">CONTACT</div>
+            <div class="contact-line"><strong>Phone:</strong> {{ resume.phone }}</div>
+            <div class="contact-line"><strong>Email:</strong> {{ resume.email }}</div>
+            {% if resume.address %}
+            <div class="contact-line"><strong>Address:</strong> {{ resume.address }}</div>
+            {% endif %}
+            {% if resume.linkedin_url %}
+            <div class="contact-line"><strong>LinkedIn:</strong> {{ resume.linkedin_url }}</div>
+            {% endif %}
+            {% if resume.github_url %}
+            <div class="contact-line"><strong>GitHub:</strong> {{ resume.github_url }}</div>
+            {% endif %}
+        </td>
+
+        <td class="col-r">
+            {% if resume.summary %}
+            <div class="sec-lbl sec-first">PROFILE</div>
+            <div class="item-desc" style="font-size: 9.2px; margin-bottom: 14px;">{{ resume.summary }}</div>
+            {% endif %}
+
+            {% with skill_list=skills|default:resume.skills.all %}
+            {% if skill_list %}
+            <div class="sec-lbl">EXPERTISE</div>
+            {% for skill in skill_list %}
+            <div class="skill-line">&#8226;&nbsp;&nbsp;{{ skill.name }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% with proj_list=projects|default:resume.projects.all %}
+            {% if proj_list %}
+            <div class="sec-lbl">PROJECTS</div>
+            {% for proj in proj_list %}
+            <div style="margin-bottom: 8px;">
+                <strong>{{ proj.title }}</strong>{% if proj.tech_stack %}<br><span style="font-size: 8.5px; color: #4b5563;">{{ proj.tech_stack }}</span>{% endif %}
+                {% if proj.description %}<div class="item-desc">{{ proj.description }}</div>{% endif %}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

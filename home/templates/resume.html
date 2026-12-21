@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html>
+    <p>Web Developer</p>
+<head>
+<title>Resume</title>
+<button onclick="toggleDark()" class="theme-btn">🌙</button>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+
+body{
+    background:linear-gradient(135deg,#eef2ff,#f8f9ff);
+    font-family:'Segoe UI', sans-serif;
+}
+
+/* MAIN */
+.resume-container{
+    display:flex;
+    max-width:1000px;
+    margin:40px auto;
+    background:white;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 15px 40px rgba(0,0,0,0.1);
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:30%;
+    background:linear-gradient(135deg,#4a63e7,#6a82fb);
+    color:white;
+    text-align:center;
+    padding:30px 20px;
+}
+
+.profile-img{
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid white;
+}
+
+.sidebar h2{
+    margin-top:15px;
+}
+
+.contact{
+    font-size:14px;
+    margin-top:10px;
+}
+
+/* RIGHT */
+.content{
+    width:70%;
+    padding:30px;
+}
+
+/* CARD */
+.card{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+    margin-bottom:20px;
+}
+
+.card-title{
+    font-size:16px;
+    font-weight:600;
+    color:#4a63e7;
+    margin-bottom:10px;
+}
+
+/* SKILLS */
+.skill-item{
+    margin-bottom:10px;
+}
+
+.progress{
+    height:6px;
+    background:#eee;
+    border-radius:10px;
+}
+
+.progress-bar{
+    height:100%;
+    background:linear-gradient(90deg,#4a63e7,#6a82fb);
+}
+
+/* ITEMS */
+.item{
+    margin-bottom:12px;
+}
+
+.item p{
+    margin:5px 0;
+    color:#555;
+}
+
+/* BUTTONS */
+.btn-group{
+    text-align:center;
+    margin-top:20px;
+}
+
+.btn{
+    padding:10px 20px;
+    border-radius:8px;
+    text-decoration:none;
+    margin:5px;
+    display:inline-block;
+}
+
+.download{
+    background:#4a63e7;
+    color:white;
+}
+
+.edit{
+    background:#ffc107;
+    color:black;
+}
+
+.theme-btn{
+    position:absolute;
+    top:20px;
+    right:20px;
+    background:#4a63e7;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* DARK MODE */
+.dark{
+    background:#121212 !important;
+    color:white;
+}
+
+.dark .resume-container{
+    background:#1e1e1e;
+}
+
+.dark .card{
+    background:#2a2a2a;
+    color:white;
+}
+
+.dark .sidebar{
+    background:#111;
+}
+
+.card{
+    animation:fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.action-buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.action-buttons .btn{
+    padding:10px 20px;
+    border-radius:8px;
+}
+.sidebar-actions{
+    margin-top:30px;
+}
+.progress-bar{
+    transition:width 1s ease-in-out;
+            
+}
+.card{
+width:250px;
+border:1px solid #ddd;
+padding:10px;
+display:inline-block;
+margin:20px;
+}
+
+.templates{
+display:flex;
+gap:20px;
+margin-top:20px;
+}
+
+.card{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+<div class="resume-container">
+
+<!-- LEFT SIDEBAR -->
+<div class="sidebar">
+
+    {% if resume.photo %}
+    <img src="{{ resume.photo.url }}" class="profile-img">
+    {% endif %}
+
+    <h2>{{ resume.name }}</h2>
+
+    <p class="contact">
+        📧 {{ resume.email }} <br>
+        📱 {{ resume.phone }}
+    </p>
+
+</div>
+
+<!-- RIGHT CONTENT -->
+<div class="content">
+
+    <!-- SUMMARY -->
+    <div class="card">
+        <div class="card-title">Summary</div>
+        <p>{{ resume.summary }}</p>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="card">
+        <div class="card-title">Skills</div>
+        {% for skill in resume.skills.all %}
+
+<div class="skill-item">
+    <div class="d-flex justify-content-between">
+        <span><i class="fa-solid fa-code"></i> {{ skill.name }}</span>
+        <span>{{ skill.level|default:"80" }}%</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" style="width: {{ skill.level|default:'80' }}%"></div>
+    </div>
+</div>
+
+{% endfor %}
+
+       
+    
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="card">
+        <div class="card-title">Education</div>
+        <p>{{ resume.education }}</p>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="card">
+        <div class="card-title">Experience</div>
+
+        {% for exp in resume.experiences.all %}
+        <div class="item">
+            <strong>{{ exp.role }}</strong> — {{ exp.company }}<br>
+            <small>{{ exp.start_year }} - {{ exp.end_year }}</small>
+            <p>{{ exp.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="card">
+        <div class="card-title">Projects</div>
+
+        {% for project in resume.projects.all %}
+        <div class="item">
+            <strong>{{ project.title }}</strong>
+            <p>{{ project.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+      function toggleDark(){
+      document.body.classList.toggle("dark");
+     }
+    </script>
+
+
+<div class="text-center mt-3">
+    <input type="text" value="{{request.build_absolute_url}}"
+    class="form-control" readonly>
+
+</div>
+<h3>Select Resume Template</h3>
+
+<div class="templates">
+
+<label class="card">
+
+<img src="/static/images/modern.png" width="200">
+<p>Modern</p>
+
+<input type="radio" name="template" value="modern">
+
+</label>
+
+
+<label class="card">
+
+<img src="/static/images/classic.png" width="200">
+<p>Classic</p>
+
+<input type="radio" name="template" value="classic">
+
+</label>
+
+
+<label class="card">
+
+<img src="/static/images/minimal.png" width="200">
+<p>Minimal</p>
+
+<input type="radio" name="template" value="minimal">
+
+</label>
+
+</div>
+
+</div>
+
+
+<div style="display:flex">
+
+<!-- FORM -->
+
+<div style="width:50%">
+
+<input type="text" id="name" placeholder="Enter Name">
+
+<textarea id="summary" placeholder="Summary"></textarea>
+
+</div>
+
+
+<!-- LIVE PREVIEW -->
+
+<div style="width:50%;border-left:1px solid gray;padding:20px">
+
+<h2 id="preview_name">Your Name</h2>
+
+<p id="preview_summary">Your summary will appear here</p>
+
+</div>
+
+</div>
+
+    <!-- BUTTONS -->
+    <div class="btn-group">
+
+    <div style="text-align: center;margin-bottom: 20px;">
+
+        <h3>Resume Preview</h3>
+
+    <div class="action-buttons">
+
+         <div id="education_section">
+
+            <input type="text" name="education[]" placeholder="Education">
+
+        </div>
+
+        <button type="button" onclick="addEducation()">Add Education</button>
+         <a href="{% url 'download_resume' resume.id %}" class="btn btn-primary">Download Resume</a>
+        <a href="{% url 'edit_resume' resume.id %}" class="btn btn-warning">Edit Resume</a>
+
+        <div class="sidebar-actions"> 
+        <button onclick="window.print()" class="btn btn-dark">Print Resume</button>
+        <button onclick="copyLink()" class="btn btn-secondary">Copy Resume Link</button>
+        </div>
+</div>
+
+</div>
+
+</div>
+<script>
+
+document.getElementById("name").addEventListener("input", function(){
+document.getElementById("preview_name").innerText = this.value;
+});
+
+document.getElementById("summary").addEventListener("input", function(){
+document.getElementById("preview_summary").innerText = this.value;
+});
+
+</script>
+
+
+</body>
+</html>

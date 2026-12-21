@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.name }} — Charcoal Executive</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #e5e7eb; font-family: 'Segoe UI', Arial, sans-serif; padding: 20px 0; color: #27272a; }
+        .toolbar { width: 794px; margin: 0 auto 14px; display: flex; justify-content: space-between; }
+        .sheet { width: 794px; min-height: 1123px; margin: auto; background: #faf9f6; box-shadow: 0 10px 28px rgba(0,0,0,0.15); }
+        .dark-banner { background: #272a33; color: #fff; text-align: center; padding: 38px 30px; }
+        .dark-banner h1 { font-size: 32px; font-weight: 600; text-transform: uppercase; letter-spacing: 5px; margin: 0; }
+        .dark-banner .role { font-size: 13px; text-transform: uppercase; letter-spacing: 3px; color: #d4d4d8; margin-top: 8px; }
+        .body-cols { display: flex; padding: 34px 42px; gap: 30px; }
+        .col-left { width: 33%; padding-right: 22px; border-right: 1px solid #d4d4d8; }
+        .col-right { width: 67%; }
+        .sec-c { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid #d4d4d8; padding-bottom: 6px; margin: 22px 0 12px; color: #18181b; }
+        .sec-c.first { margin-top: 0; }
+        @media print { .toolbar { display: none !important; } body { background: #fff; padding: 0; } .sheet { box-shadow: none; } }
+    </style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="{% url 'dashboard' %}" class="btn btn-dark btn-sm">← Dashboard</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'edit_resume' resume.id %}" class="btn btn-warning btn-sm">Edit</a>
+        <a href="{% url 'download_resume' resume.id %}" class="btn btn-success btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print</button>
+    </div>
+</div>
+
+<div class="sheet">
+    <div class="dark-banner">
+        <h1>{{ resume.name }}</h1>
+        <div class="role">{{ resume.job_title|default:"Professional Title" }}</div>
+    </div>
+
+    <div class="body-cols">
+        <div class="col-left">
+            <div class="small lh-lg mb-3">
+                <div>✉ {{ resume.email }}</div>
+                <div>☎ {{ resume.phone }}</div>
+                {% if resume.linkedin_url %}<div class="text-break">in {{ resume.linkedin_url }}</div>{% endif %}
+                {% if resume.address %}<div>⌖ {{ resume.address }}</div>{% endif %}
+            </div>
+
+            <div class="sec-c">Education</div>
+            {% for edu in resume.educations.all %}
+            <div class="small mb-3">
+                <strong>{{ edu.degree }}</strong><br>
+                {{ edu.institution }}<br>
+                <span class="text-muted">{{ edu.graduation_year|default:"" }}</span>
+            </div>
+            {% endfor %}
+
+            {% if resume.languages %}
+            <div class="sec-c">Languages</div>
+            <div class="small">{{ resume.languages }}</div>
+            {% endif %}
+
+            <div class="sec-c">Skills</div>
+            <div class="small lh-lg">
+                {% for skill in resume.skills.all %}<div>{{ skill.name }}</div>{% endfor %}
+            </div>
+        </div>
+
+        <div class="col-right">
+            <div class="sec-c first">Summary</div>
+            <p class="small lh-base">{{ resume.summary }}</p>
+
+            <div class="sec-c">Professional Experience</div>
+            {% for exp in resume.experiences.all %}
+            <div class="mb-3">
+                <div class="fw-bold small text-uppercase">{{ exp.role }}</div>
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                    <span>{{ exp.company }}</span>
+                    <span>{{ exp.start_year|default:"" }} — {{ exp.end_year|default:"Present" }}</span>
+                </div>
+                <p class="small mb-0">{{ exp.description }}</p>
+            </div>
+            {% empty %}<p class="small text-muted">Open to software engineering opportunities.</p>{% endfor %}
+
+            {% if resume.projects.all %}
+            <div class="sec-c">Projects</div>
+            {% for proj in resume.projects.all %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small fw-bold">
+                    <span>{{ proj.title }}</span>
+                    <span class="text-muted fw-normal">{{ proj.tech_stack }}</span>
+                </div>
+                <p class="small mt-1 mb-0">{{ proj.description }}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.name }} — Amber Executive</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #e5e7eb; font-family: 'Segoe UI', Arial, sans-serif; padding: 20px 0; color: #1f2937; }
+        .toolbar { width: 794px; margin: 0 auto 14px; display: flex; justify-content: space-between; }
+        .sheet { width: 794px; min-height: 1123px; margin: auto; background: #fff; box-shadow: 0 10px 28px rgba(0,0,0,0.15); }
+        .top-band { background: #f3f4f6; padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; }
+        .top-left { display: flex; align-items: center; gap: 22px; }
+        .sq-photo { width: 105px; height: 105px; object-fit: cover; background: #9ca3af; }
+        .cand-name { font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; margin: 0; }
+        .cand-role { font-size: 13px; color: #4b5563; margin-top: 5px; }
+        .top-contact { font-size: 12px; min-width: 240px; }
+        .contact-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #f59e0b; padding: 5px 0; }
+        .amber-icon { display: inline-block; width: 14px; height: 14px; background: #f59e0b; color: #fff; font-size: 9px; text-align: center; line-height: 14px; font-weight: bold; }
+        .body-grid { display: flex; padding: 30px 40px; gap: 30px; }
+        .col-main { width: 60%; padding-right: 22px; border-right: 1px solid #fcd34d; }
+        .col-side { width: 40%; }
+        .sec-head { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1.5px solid #f59e0b; padding-bottom: 5px; margin: 20px 0 12px; display: flex; align-items: center; gap: 8px; }
+        .sec-head.first { margin-top: 0; }
+        .sq-bullet { width: 8px; height: 8px; background: #f59e0b; display: inline-block; }
+        .exp-item { margin-bottom: 15px; }
+        .exp-title { font-weight: 700; font-size: 13px; text-transform: uppercase; }
+        .exp-sub { font-size: 11.5px; color: #6b7280; margin-bottom: 4px; }
+        .skill-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 7px; }
+        .skill-line { width: 110px; height: 2px; background: #f59e0b; position: relative; }
+        .skill-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; position: absolute; right: 18%; top: -2.5px; }
+        @media print { .toolbar { display: none !important; } body { background: #fff; padding: 0; } .sheet { box-shadow: none; } }
+    </style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="{% url 'dashboard' %}" class="btn btn-dark btn-sm">← Dashboard</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'edit_resume' resume.id %}" class="btn btn-warning btn-sm">Edit</a>
+        <a href="{% url 'download_resume' resume.id %}" class="btn btn-success btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print</button>
+    </div>
+</div>
+
+<div class="sheet">
+    <div class="top-band">
+        <div class="top-left">
+            {% if resume.photo %}<img src="{{ resume.photo.url }}" class="sq-photo" alt="{{ resume.name }}">{% endif %}
+            <div>
+                <h1 class="cand-name">{{ resume.name }}</h1>
+                <div class="cand-role">{{ resume.job_title|default:"Software Developer" }}</div>
+            </div>
+        </div>
+        <div class="top-contact">
+            <div class="contact-row"><span class="amber-icon">P</span> {{ resume.phone }}</div>
+            <div class="contact-row"><span class="amber-icon">E</span> {{ resume.email }}</div>
+            {% if resume.github_url %}<div class="contact-row"><span class="amber-icon">W</span> {{ resume.github_url }}</div>{% endif %}
+            {% if resume.address %}<div class="contact-row"><span class="amber-icon">L</span> {{ resume.address }}</div>{% endif %}
+        </div>
+    </div>
+
+    <div class="body-grid">
+        <div class="col-main">
+            <div class="sec-head first"><span class="sq-bullet"></span> Experience</div>
+            {% for exp in resume.experiences.all %}
+            <div class="exp-item">
+                <div class="exp-title">{{ exp.role }}</div>
+                <div class="exp-sub">{{ exp.company }} / {{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</div>
+                <p class="small mb-0">{{ exp.description }}</p>
+            </div>
+            {% empty %}<p class="small text-muted">Fresher / Ready for opportunities.</p>{% endfor %}
+
+            <div class="sec-head"><span class="sq-bullet"></span> Education</div>
+            <div class="row">
+                {% for edu in resume.educations.all %}
+                <div class="col-6 mb-3">
+                    <div class="exp-title">{{ edu.degree }}</div>
+                    <div class="exp-sub">{{ edu.institution }}<br>{{ edu.field }} {% if edu.graduation_year %}/ {{ edu.graduation_year }}{% endif %}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if resume.projects.all %}
+            <div class="sec-head"><span class="sq-bullet"></span> Key Projects</div>
+            {% for proj in resume.projects.all %}
+            <div class="exp-item">
+                <div class="exp-title">{{ proj.title }}</div>
+                <div class="exp-sub">{{ proj.tech_stack }}</div>
+                <p class="small mb-0">{{ proj.description }}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="col-side">
+            <div class="sec-head first"><span class="sq-bullet"></span> Profile</div>
+            <p class="small lh-base">{{ resume.summary }}</p>
+
+            <div class="sec-head"><span class="sq-bullet"></span> Professional Skills</div>
+            {% for skill in resume.skills.all %}
+            <div class="skill-row">
+                <span>• {{ skill.name }}</span>
+                <div class="skill-line"><span class="skill-dot"></span></div>
+            </div>
+            {% endfor %}
+
+            {% if resume.languages %}
+            <div class="sec-head"><span class="sq-bullet"></span> Languages</div>
+            <p class="small">{{ resume.languages }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

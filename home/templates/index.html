@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Your Resume - Resume Builder{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="file"],
+    textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="tel"]:focus,
+    input[type="file"]:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-row .form-group {
+        margin-bottom: 0;
+    }
+
+    .photo-preview {
+        margin-top: 10px;
+        display: none;
+    }
+
+    .photo-preview img {
+        max-width: 150px;
+        max-height: 150px;
+        border-radius: 8px;
+        border: 2px solid #667eea;
+    }
+
+    @media (max-width: 500px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}
+
+<div class="container-header">
+    <h1>Build Your Resume</h1>
+    <p>Enter your information to create a professional resume</p>
+</div>
+
+<div class="container-middle">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <!-- Photo Section -->
+        <div class="form-group">
+            <label for="photo">📷 Professional Photo</label>
+            <input type="file" id="photo" name="photo" accept="image/*" onchange="previewPhoto(this)">
+            <div class="photo-preview" id="photoPreview">
+                <img id="photoImg" alt="Preview">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" placeholder="" required>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input type="tel" id="phone" name="phone" placeholder="" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="address">📍 Address</label>
+            <input type="text" id="address" name="address" placeholder="City, State, Country">
+        </div>
+
+        <div class="form-group">
+            <label for="about">Professional Summary</label>
+            <textarea id="about" name="about" placeholder="Write a brief summary about yourself, your skills, and career objectives..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="summary">Additional Summary</label>
+            <textarea id="summary" name="summary" placeholder="Add any additional information or highlights..."></textarea>
+        </div>
+
+        <!-- Education Section -->
+        <hr style="margin: 30px 0; border: none; border-top: 2px solid #e0e0e0;">
+        <h3 style="color: #667eea; font-size: 18px; margin-bottom: 20px;">🎓 Education</h3>
+
+        <div class="form-group">
+            <label for="institution">Institution / University</label>
+            <input type="text" id="institution" name="institution" placeholder="">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="degree">Degree</label>
+                <input type="text" id="degree" name="degree" placeholder="">
+            </div>
+            <div class="form-group">
+                <label for="field">Field of Study</label>
+                <input type="text" id="field" name="field" placeholder="Computer Science, Business Administration, etc.">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="graduation_year">Graduation Year</label>
+            <input type="text" id="graduation_year" name="graduation_year" placeholder="">
+        </div>
+
+        <button type="submit" class="submit-btn">Generate Resume</button>
+    </form>
+</div>
+
+<script>
+    function previewPhoto(input) {
+        const preview = document.getElementById('photoPreview');
+        const img = document.getElementById('photoImg');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

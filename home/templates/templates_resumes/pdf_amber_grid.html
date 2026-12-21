@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    @page { size: a4 portrait; margin: 0; }
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #1f2937;
+        font-size: 9.5px;
+        line-height: 1.35;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td.top-cell {
+        background-color: #f3f4f6;
+        padding: 18px 26px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .cand-name {
+        font-size: 21px;
+        font-weight: bold;
+        color: #111827;
+    }
+    .cand-role {
+        font-size: 10.5px;
+        color: #4b5563;
+    }
+    td.c-line {
+        border-bottom: 1px solid #f59e0b;
+        padding: 3px 0;
+        font-size: 8.8px;
+        color: #1f2937;
+    }
+    .badge-am {
+        background-color: #f59e0b;
+        color: #ffffff;
+        font-weight: bold;
+        padding: 1px 4px;
+        font-size: 7.5px;
+    }
+    td.content-pad {
+        padding: 16px 26px;
+    }
+    td.left-col {
+        width: 55%;
+        vertical-align: top;
+        padding-right: 18px;
+        border-right: 1px solid #fcd34d;
+    }
+    td.right-col {
+        width: 45%;
+        vertical-align: top;
+        padding-left: 18px;
+    }
+    .sec-head {
+        font-size: 10.5px;
+        font-weight: bold;
+        color: #111827;
+        border-bottom: 1.5px solid #f59e0b;
+        padding-bottom: 3px;
+        margin-top: 12px;
+        margin-bottom: 6px;
+    }
+    .sec-first {
+        margin-top: 0;
+    }
+    .sq-box {
+        background-color: #f59e0b;
+        color: #f59e0b;
+        font-size: 7px;
+        padding: 0 3px;
+    }
+    .item {
+        margin-bottom: 8px;
+    }
+    .item-t {
+        font-weight: bold;
+        font-size: 9.5px;
+        color: #111827;
+    }
+    .item-s {
+        font-size: 8.5px;
+        color: #6b7280;
+    }
+    td.sk-name {
+        width: 55%;
+        font-size: 9px;
+        color: #1f2937;
+        padding: 2px 0;
+    }
+    td.sk-bar {
+        width: 45%;
+        font-size: 3px;
+        padding: 2px 0;
+        text-align: right;
+    }
+    .b-on {
+        background-color: #f59e0b;
+        color: #f59e0b;
+    }
+    .b-off {
+        background-color: #fde68a;
+        color: #fde68a;
+    }
+</style>
+</head>
+<body>
+
+<table>
+    <tr>
+        <td class="top-cell">
+            <table>
+                <tr>
+                    {% if photo_path %}
+                    <td style="width: 84px; vertical-align: middle; padding-right: 12px;">
+                        <img src="{{ photo_path }}" width="72" height="72" style="border: 2px solid #f59e0b;">
+                    </td>
+                    {% endif %}
+                    <td style="vertical-align: middle; padding-right: 10px;">
+                        <span class="cand-name">{{ resume.name|upper }}</span><br>
+                        <span class="cand-role">{{ resume.job_title|default:"Software Developer" }}</span>
+                    </td>
+                    <td style="width: 265px; vertical-align: middle;">
+                        <table>
+                            <tr><td class="c-line"><span class="badge-am">P</span>&nbsp;&nbsp;{{ resume.phone }}</td></tr>
+                            <tr><td class="c-line"><span class="badge-am">E</span>&nbsp;&nbsp;{{ resume.email }}</td></tr>
+                            {% if resume.github_url %}
+                            <tr><td class="c-line"><span class="badge-am">W</span>&nbsp;&nbsp;{{ resume.github_url }}</td></tr>
+                            {% endif %}
+                            {% if resume.address %}
+                            <tr><td class="c-line"><span class="badge-am">L</span>&nbsp;&nbsp;{{ resume.address }}</td></tr>
+                            {% endif %}
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+
+    <tr>
+        <td class="content-pad">
+            <table>
+                <tr>
+                    <td class="left-col">
+                        <div class="sec-head sec-first"><span class="sq-box">.</span>&nbsp;&nbsp;EXPERIENCE</div>
+                        {% for exp in experiences %}
+                        <div class="item">
+                            <span class="item-t">{{ exp.role|upper }}</span><br>
+                            <span class="item-s">{{ exp.company }} / {{ exp.start_year|default:"" }} - {{ exp.end_year|default:"Present" }}</span>
+                            {% if exp.description %}<br><span>{{ exp.description }}</span>{% endif %}
+                        </div>
+                        {% endfor %}
+
+                        <div class="sec-head"><span class="sq-box">.</span>&nbsp;&nbsp;EDUCATION</div>
+                        {% for edu in educations %}
+                        <div class="item">
+                            <span class="item-t">{{ edu.degree|upper }}</span><br>
+                            <span class="item-s">{{ edu.institution }}{% if edu.graduation_year %} / {{ edu.graduation_year }}{% endif %}</span>
+                            {% if edu.field %}<br><span class="item-s">{{ edu.field }}</span>{% endif %}
+                        </div>
+                        {% endfor %}
+
+                        {% if projects %}
+                        <div class="sec-head"><span class="sq-box">.</span>&nbsp;&nbsp;KEY PROJECTS</div>
+                        {% for proj in projects %}
+                        <div class="item">
+                            <span class="item-t">{{ proj.title|upper }}</span>
+                            {% if proj.tech_stack %}<br><span class="item-s">{{ proj.tech_stack }}</span>{% endif %}
+                            {% if proj.description %}<br><span>{{ proj.description }}</span>{% endif %}
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                    </td>
+
+                    <td class="right-col">
+                        <div class="sec-head sec-first"><span class="sq-box">.</span>&nbsp;&nbsp;PROFILE</div>
+                        <div style="font-size: 9.2px; margin-bottom: 10px;">
+                            {{ resume.summary }}
+                        </div>
+
+                        <div class="sec-head"><span class="sq-box">.</span>&nbsp;&nbsp;PROFESSIONAL SKILLS</div>
+                        <table style="width: 100%; margin-bottom: 8px;">
+                            {% for skill in skills %}
+                            <tr>
+                                <td class="sk-name">&#8226;&nbsp;{{ skill.name }}</td>
+                                <td class="sk-bar">
+                                    <span class="b-on">_________________________</span><span class="b-off">_______</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+
+                        {% if resume.languages %}
+                        <div class="sec-head"><span class="sq-box">.</span>&nbsp;&nbsp;LANGUAGES</div>
+                        <div style="font-size: 9.2px;">{{ resume.languages }}</div>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,260 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<title>Minimal Resume</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background:#f4f4f4;
+}
+
+.resume{
+width:794px;
+margin:auto;
+background:white;
+padding:40px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.header{
+text-align:center;
+margin-bottom:25px;
+}
+
+.header h1{
+font-size:34px;
+margin-bottom:5px;
+}
+
+.contact{
+color:#555;
+font-size:16px;
+}
+
+.section{
+margin-top:30px;
+}
+
+.section-title{
+font-size:22px;
+font-weight: bold;
+border-bottom:2px solid #000;
+padding-bottom:6px;
+margin-bottom:15px;
+}
+
+.summary{
+font-size:17px;
+line-height:1.6;
+color:#444;
+}
+
+.education-item{
+margin-bottom:12px;
+}
+
+.education-item strong{
+font-size:18px;
+}
+
+.skills{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:8px;
+margin-top:10px;
+}
+
+.skill{
+font-size:17px;
+color:#222;
+font-weight:600;
+padding:4px 0;
+}
+
+.item{
+margin-bottom:18px;
+}
+
+.item strong{
+font-size:19px;
+color:#111;
+}
+
+.item p{
+font-size:17px;
+color:#333;
+line-height:1.6;
+margin-top:6px;
+}
+
+.sidebar-actions{
+margin-top:30px;
+text-align:center;
+}
+
+.sidebar-actions button{
+padding:10px 18px;
+font-size:15px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+margin:5px;
+}
+
+.btn-dark{
+background:#333;
+color:white;
+}
+
+.btn-secondary{
+background:#555;
+color:white;
+}
+
+@media print{
+.sidebar-actions{
+display:none;
+}
+}
+*{
+    -web-font-smoothing:antialiased;
+    
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="resume">
+
+<!-- HEADER -->
+
+<div class="header">
+<h1>{{ resume.name }}</h1>
+<div class="contact">
+{{ resume.email }} | {{ resume.phone }}
+</div>
+</div>
+
+
+
+
+<!-- SUMMARY -->
+
+<div class="section">
+<div class="section-title">Summary</div>
+<p class="summary">{{ resume.summary }}</p>
+</div>
+
+<div class="section">
+<h2>languages</h2>
+<p>{{resume.languages}}</p>
+
+<h3>Address</h3>
+<p>{{ resume.address }}</p>
+
+</div>
+
+<!-- EDUCATION -->
+
+<div class="section">
+<div class="section-title">Education</div>
+
+{% for edu in resume.educations.all %}
+
+<div class="education-item">
+
+<div class="edu-degree">
+{{ edu.degree }}
+</div>
+
+<div class="edu-college">
+{{ edu.institution }}
+</div>
+
+<div class="edu-year">
+{{ edu.graduation_year }}
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<!-- SKILLS -->
+
+<div class="section">
+<div class="section-title">Skills</div>
+
+<div class="skills">
+
+{% for skill in resume.skills.all %}
+
+<div class="skill">
+{{ skill.name }}
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<!-- EXPERIENCE -->
+
+<div class="section">
+<div class="section-title">Experience</div>
+
+{% for exp in resume.experiences.all %}
+
+<div class="item">
+
+<strong>{{ exp.role }}</strong> — {{ exp.company }}<br>
+
+<small>{{ exp.start_year }} - {{ exp.end_year }}</small>
+
+<p>{{ exp.description }}</p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<!-- PROJECTS -->
+    <div class="card">
+        <div class="card-title">Projects</div>
+
+        {% for project in resume.projects.all %}
+        <div class="item">
+            <strong>{{ project.title }}</strong>
+            <p>{{ project.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+      function toggleDark(){
+      document.body.classList.toggle("dark");
+     }
+    </script>
+
+<!-- BUTTONS -->
+
+<div class="sidebar-actions">
+
+<button onclick="window.print()" class="btn-dark">
+Download Resume
+</button>
+
+</div>
+
+</div>
+
+</body>
+</html>

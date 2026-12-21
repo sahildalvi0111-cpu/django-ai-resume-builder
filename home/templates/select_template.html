@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  /* Full-width canvas override in case base.html restricts width */
+  main, .container, .container-fluid {
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .gallery-page {
+    position: relative;
+    min-height: calc(100vh - 64px);
+    padding: 56px 28px 80px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #0f172a 100%);
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Animated floating glow orbs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: 0.45;
+    pointer-events: none;
+    animation: floatBlob 12s ease-in-out infinite alternate;
+  }
+  .blob-1 {
+    width: 380px;
+    height: 380px;
+    background: #3b82f6;
+    top: -80px;
+    left: -80px;
+  }
+  .blob-2 {
+    width: 420px;
+    height: 420px;
+    background: #8b5cf6;
+    bottom: -100px;
+    right: -80px;
+    animation-delay: -4s;
+  }
+  .blob-3 {
+    width: 280px;
+    height: 280px;
+    background: #06b6d4;
+    top: 40%;
+    left: 45%;
+    opacity: 0.25;
+    animation-delay: -7s;
+  }
+
+  @keyframes floatBlob {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(30px, -25px) scale(1.08); }
+    100% { transform: translate(-20px, 20px) scale(0.95); }
+  }
+
+  @keyframes floatCard {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  .gallery-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1420px;
+    margin: 0 auto;
+  }
+
+  .gallery-header {
+    text-align: center;
+    margin-bottom: 48px;
+    color: #ffffff;
+  }
+  .header-pill {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    color: #93c5fd;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    animation: floatCard 4s ease-in-out infinite;
+  }
+  .gallery-header h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+    background: linear-gradient(90deg, #ffffff, #bfdbfe, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .gallery-header p {
+    color: #cbd5e1;
+    font-size: 1.05rem;
+    max-width: 620px;
+    margin: 0 auto;
+  }
+
+  /* 4 cards in one horizontal row */
+  .templates-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+  }
+
+  @media (max-width: 1200px) {
+    .templates-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .templates-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 540px) {
+    .templates-grid { grid-template-columns: 1fr; }
+  }
+
+  .template-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 18px;
+    overflow: hidden;
+    backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s ease,
+                border-color 0.35s ease;
+    animation: fadeUp 0.6s ease both;
+  }
+  .template-card:nth-child(2) { animation-delay: 0.07s; }
+  .template-card:nth-child(3) { animation-delay: 0.14s; }
+  .template-card:nth-child(4) { animation-delay: 0.21s; }
+  .template-card:nth-child(5) { animation-delay: 0.28s; }
+  .template-card:nth-child(6) { animation-delay: 0.35s; }
+  .template-card:nth-child(7) { animation-delay: 0.42s; }
+  .template-card:nth-child(8) { animation-delay: 0.49s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .template-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: rgba(96, 165, 250, 0.7);
+    box-shadow: 0 22px 45px rgba(0, 0, 0, 0.4),
+                0 0 24px rgba(59, 130, 246, 0.28);
+  }
+
+  .card-preview {
+    position: relative;
+    height: 300px;
+    background: #1e293b;
+    overflow: hidden;
+  }
+  .card-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 0.5s ease;
+  }
+  .template-card:hover .card-preview img {
+    transform: scale(1.06);
+  }
+
+  .card-preview::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.55) 0%, transparent 45%);
+    pointer-events: none;
+  }
+
+  .badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 3;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+  }
+
+  .card-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+  .card-body h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 5px;
+  }
+  .card-body p {
+    font-size: 0.86rem;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+    flex-grow: 1;
+    line-height: 1.4;
+  }
+
+  .use-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .use-btn:hover {
+    color: #ffffff;
+    filter: brightness(1.1);
+    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.45);
+    transform: translateY(-2px);
+  }
+</style>
+
+
+<div class="gallery-page">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <div class="gallery-inner">
+    <div class="gallery-header">
+      <div class="header-pill">✨ ATS-Friendly • Instant PDF Export</div>
+      <h1>Choose Your Resume Template</h1>
+      <p>Pick a design you love, fill in your details with live preview, and download a job-ready PDF in seconds.</p>
+    </div>
+
+    <div class="templates-grid">
+      {% for tpl in templates %}
+      <div class="template-card">
+        <div class="card-preview">
+          <span class="badge">{{ tpl.badge }}</span>
+          <img
+            src="{% static tpl.img %}"
+            alt="{{ tpl.name }} Template"
+            data-fallback="{% static 'images/templates/mordern.png' %}"
+            onerror="this.onerror=null; this.src=this.dataset.fallback;"
+          >
+        </div>
+        <div class="card-body">
+          <h3>{{ tpl.name }}</h3>
+          <p>{{ tpl.desc }}</p>
+          <a href="{% url 'create_resume' %}?template={{ tpl.id }}" class="use-btn">
+            Use This Template <span>→</span>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  <!-- ABOUT SECTION -->
+<section id="about" style="margin-top: 80px; padding: 40px; border-radius: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #f8fafc;">
+  <h2 style="font-weight: 800; margin-bottom: 12px;">About Resume Builder</h2>
+  <p style="color: #cbd5e1; max-width: 780px; line-height: 1.7; margin: 0;">
+    Resume Builder helps students, freshers, and professionals create clean, ATS-friendly resumes in minutes.
+    Pick a modern template, fill in your details with a live split-screen preview, generate an AI-powered summary,
+    and download a ready-to-share PDF instantly.
+  </p>
+</section>
+
+<!-- FAQ SECTION -->
+<section id="faq" style="margin-top: 40px; padding: 40px; border-radius: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #f8fafc;">
+  <h2 style="font-weight: 800; margin-bottom: 20px;">Frequently Asked Questions</h2>
+
+  <div style="margin-bottom: 18px;">
+    <h5 style="color: #93c5fd; font-weight: 600;">1. Is my chosen template saved after I login or register?</h5>
+    <p style="color: #cbd5e1; margin: 4px 0 0;">Yes! Once you pick a design and sign in, the editor opens with that exact template pre-selected.</p>
+  </div>
+
+  <div style="margin-bottom: 18px;">
+    <h5 style="color: #93c5fd; font-weight: 600;">2. Can I change my template later?</h5>
+    <p style="color: #cbd5e1; margin: 4px 0 0;">Absolutely. You can switch templates anytime from the editor or duplicate an existing resume from your dashboard.</p>
+  </div>
+
+  <div>
+    <h5 style="color: #93c5fd; font-weight: 600;">3. Are these resumes ATS-friendly?</h5>
+    <p style="color: #cbd5e1; margin: 4px 0 0;">Yes, all templates are structured cleanly for Applicant Tracking Systems, and you can export them directly as PDF.</p>
+  </div>
+</section>
+    
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.name }} — Emerald Fresh</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #e5e7eb; font-family: 'Segoe UI', Arial, sans-serif; padding: 20px 0; color: #1f2937; }
+        .toolbar { width: 794px; margin: 0 auto 14px; display: flex; justify-content: space-between; }
+        .sheet { width: 794px; min-height: 1123px; margin: auto; background: #fff; box-shadow: 0 10px 28px rgba(0,0,0,0.15); }
+        .top-green { background: linear-gradient(135deg, #2d6a4f 0%, #40916c 100%); color: #fff; padding: 34px 44px; text-align: right; }
+        .top-green h1 { font-size: 36px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin: 0; }
+        .top-green .sub { font-size: 14px; opacity: 0.92; margin-top: 4px; }
+        .grid-wrap { display: flex; padding: 34px 44px; gap: 30px; }
+        .left-c { width: 34%; padding-right: 22px; border-right: 1px solid #d1d5db; }
+        .right-c { width: 66%; }
+        .sec-g { font-size: 14px; font-weight: 800; text-transform: uppercase; color: #2d6a4f; letter-spacing: 0.8px; margin: 22px 0 10px; }
+        .sec-g.first { margin-top: 0; }
+        .row-split { display: flex; justify-content: space-between; font-size: 12.5px; }
+        @media print { .toolbar { display: none !important; } body { background: #fff; padding: 0; } .sheet { box-shadow: none; } }
+    </style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="{% url 'dashboard' %}" class="btn btn-dark btn-sm">← Dashboard</a>
+    <div class="d-flex gap-2">
+        <a href="{% url 'edit_resume' resume.id %}" class="btn btn-warning btn-sm">Edit</a>
+        <a href="{% url 'download_resume' resume.id %}" class="btn btn-success btn-sm">Download PDF</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">Print</button>
+    </div>
+</div>
+
+<div class="sheet">
+    <div class="top-green">
+        <h1>{{ resume.name }}</h1>
+        <div class="sub">{{ resume.job_title|default:"Software Developer" }}</div>
+    </div>
+
+    <div class="grid-wrap">
+        <div class="left-c">
+            <div class="sec-g first">Contact</div>
+            <div class="small lh-base">
+                <div class="mb-2"><strong>Phone</strong><br>{{ resume.phone }}</div>
+                {% if resume.address %}<div class="mb-2"><strong>Address</strong><br>{{ resume.address }}</div>{% endif %}
+                <div class="mb-2"><strong>Email</strong><br>{{ resume.email }}</div>
+                {% if resume.linkedin_url %}<div class="mb-2 text-break"><strong>LinkedIn</strong><br>{{ resume.linkedin_url }}</div>{% endif %}
+            </div>
+
+            <div class="sec-g">Education</div>
+            {% for edu in resume.educations.all %}
+            <div class="small mb-3">
+                <strong>{{ edu.degree }}</strong><br>
+                {% if edu.field %}{{ edu.field }}<br>{% endif %}
+                {{ edu.institution }}<br>
+                <span class="text-muted">{{ edu.graduation_year|default:"" }}</span>
+            </div>
+            {% endfor %}
+
+            <div class="sec-g">Additional Skills</div>
+            <ul class="small ps-3 lh-lg">
+                {% for skill in resume.skills.all %}<li>{{ skill.name }}</li>{% endfor %}
+            </ul>
+        </div>
+
+        <div class="right-c">
+            <div class="sec-g first">Professional Summary</div>
+            <p class="small lh-base">{{ resume.summary }}</p>
+
+            <div class="sec-g">Relevant Experience</div>
+            {% for exp in resume.experiences.all %}
+            <div class="mb-3">
+                <div class="row-split">
+                    <strong>{{ exp.role }}</strong>
+                    <span class="fw-semibold text-secondary">{{ exp.company }}</span>
+                </div>
+                <div class="small text-muted mb-1">{{ exp.start_year|default:"" }} – {{ exp.end_year|default:"Present" }}</div>
+                <p class="small mb-0">{{ exp.description }}</p>
+            </div>
+            {% empty %}<p class="small text-muted">Ready to contribute from Day 1.</p>{% endfor %}
+
+            {% if resume.projects.all %}
+            <div class="sec-g">Key Projects</div>
+            {% for proj in resume.projects.all %}
+            <div class="mb-3">
+                <div class="row-split">
+                    <strong>{{ proj.title }}</strong>
+                    <span class="text-success small fw-semibold">{{ proj.tech_stack }}</span>
+                </div>
+                <p class="small mt-1 mb-0">{{ proj.description }}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>
