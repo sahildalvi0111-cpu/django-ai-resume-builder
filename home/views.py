@@ -371,53 +371,53 @@ def profile(request):
 def select_template(request):
     templates_list = [
         {
-            "id": "modern",
+            "id": "modern",  # 9
             "name": "Modern",
             "desc": "Clean two-column layout",
             "badge": "Popular",
-            "img": "images/templates/mordern.png",
+            "img": "images/templates/Mordern_navy.png",
         },
         {
-            "id": "amber_grid",
+            "id": "amber_grid",  # 1
             "name": "Amber Grid",
             "desc": "Bold grid with warm accents",
             "badge": "Creative",
-            "img": "images/templates/amber_grid.png",
+            "img": "images/templates/amber executive.png",
         },
         {
-            "id": "editorial_circle",
+            "id": "editorial_circle",  # 6
             "name": "Editorial Circle",
             "desc": "Elegant editorial style",
             "badge": "Design",
-            "img": "images/templates/editorial_circle.png",
+            "img": "images/templates/editorial circle.png",
         },
         {
-            "id": "ats_classic",
+            "id": "ats_classic",  # 2
             "name": "ATS Classic",
             "desc": "Simple ATS-friendly format",
             "badge": "ATS Best",
-            "img": "images/templates/classic.png",
+            "img": "images/templates/ATS Coreparate Clean.png",
         },
         {
-            "id": "cyan_sidebar",
+            "id": "cyan_sidebar",  # 5
             "name": "Cyan Sidebar",
             "desc": "Sharp sidebar profile layout",
             "badge": "Tech",
-            "img": "images/templates/cyan_sidebar.png",
+            "img": "images/templates/Cyan IT Sidebar.png",
         },
         {
-            "id": "emerald_wave",
+            "id": "emerald_wave",  # 7
             "name": "Emerald Wave",
             "desc": "Fresh modern header wave",
             "badge": "Modern",
-            "img": "images/templates/emerald_wave.png",
+            "img": "images/templates/Emrald Fresh.png",
         },
         {
-            "id": "charcoal_banner",
+            "id": "charcoal_banner",  # 3
             "name": "Charcoal Banner",
             "desc": "Executive dark top banner",
             "badge": "Executive",
-            "img": "images/templates/charcoal_banner.png",
+            "img": "images/templates/Charcoal Excutive.png",
         },
         {
             "id": "minimal",
