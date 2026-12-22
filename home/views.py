@@ -280,7 +280,7 @@ def preview_resume(request, id):
 def download_resume(request, id):
     resume = get_object_or_404(Resume, id=id, user=request.user)
     pdf_template_map = {
-        "modern": "pdf_resume.html",
+        "modern": "templates_resumes/pdf_modern_navy.html",
         "amber_grid": "templates_resumes/pdf_amber_grid.html",
         "editorial_circle": "templates_resumes/pdf_editorial_circle.html",
         "ats_classic": "templates_resumes/pdf_ats_classic.html",
@@ -292,8 +292,15 @@ def download_resume(request, id):
 
     # Circle photo logic
     photo_path = resume.photo.path if resume.photo else None
-    if resume.photo and resume.template == "editorial_circle":
+    if resume.photo and resume.template in [
+        "editorial_circle",
+        "modern",
+        "modern_navy",
+    ]:
         photo_path = make_circle_photo(resume.photo.path)
+
+    print("TEMPLATE NAME:", resume.template)
+    print("PHOTO PATH:", photo_path)
 
     context = {
         "resume": resume,
